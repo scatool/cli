@@ -37,8 +37,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3(typescript@6.0.3)
       '@scatool/analyzer-plugin-gradle':
-        specifier: 0.1.0-alpha.2
-        version: 0.1.0-alpha.2(typescript@6.0.3)
+        specifier: 0.1.0-alpha.3
+        version: 0.1.0-alpha.3(typescript@6.0.3)
       '@scatool/analyzer-plugin-javascript':
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3(typescript@6.0.3)
@@ -558,11 +558,14 @@ packages:
       typescript:
         optional: true
 
-  '@scatool/analyzer-plugin-gradle@0.1.0-alpha.2':
-    resolution: {integrity: sha512-ZXLHLlVmd1lETqd2whHbRkP8NAgDryUA16RCgR7uHj7FrEC1DSIkPE6ZIRJHNFRxx4pAU80hfmdt1cv1mZP2zg==}
-    engines: {node: '>=22'}
+  '@scatool/analyzer-plugin-gradle@0.1.0-alpha.3':
+    resolution: {integrity: sha512-9wqsYPFSfMp250jkUDL9cfIhAlT9nK2vnHNaHvXWTaxNtYd5jQgSr+NlUByrJNqShCEBRmOrqKjearG7XhTiFw==}
+    engines: {node: '>=24'}
     peerDependencies:
-      typescript: ^5
+      typescript: '>=5.4'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@scatool/analyzer-plugin-javascript@0.1.0-alpha.3':
     resolution: {integrity: sha512-mFINyRN4HRhfeyQWjSEKzt5+dVf/HOQk0xAbr+g18mSrXzLz1qr8kLo27zNLgLFaPtLNMGc0ekROuk7ZlsLAVQ==}
@@ -1687,12 +1690,13 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@scatool/analyzer-plugin-gradle@0.1.0-alpha.2(typescript@6.0.3)':
+  '@scatool/analyzer-plugin-gradle@0.1.0-alpha.3(typescript@6.0.3)':
     dependencies:
-      '@scatool/analyzer-core': 0.1.0-alpha.2(typescript@6.0.3)
+      '@scatool/analyzer-core': 0.1.0-alpha.3(typescript@6.0.3)
       packageurl-js: 2.0.1
+      zod: 4.6.7
+    optionalDependencies:
       typescript: 6.0.3
-      zod: 4.4.3
 
   '@scatool/analyzer-plugin-javascript@0.1.0-alpha.3(typescript@6.0.3)':
     dependencies:
