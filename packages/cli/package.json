@@ -30,7 +30,7 @@
     "@scatool/analyzer-plugin-go": "0.1.0-alpha.3",
     "@scatool/analyzer-plugin-gradle": "0.1.0-alpha.3",
     "@scatool/analyzer-plugin-javascript": "0.1.0-alpha.3",
-    "@scatool/analyzer-plugin-maven": "0.1.0-alpha.2",
+    "@scatool/analyzer-plugin-maven": "0.1.0-alpha.3",
     "@scatool/sdk": "workspace:*"
   },
   "devDependencies": {

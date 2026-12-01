@@ -43,8 +43,8 @@ importers:
         specifier: 0.1.0-alpha.3
         version: 0.1.0-alpha.3(typescript@6.0.3)
       '@scatool/analyzer-plugin-maven':
-        specifier: 0.1.0-alpha.2
-        version: 0.1.0-alpha.2(typescript@6.0.3)
+        specifier: 0.1.0-alpha.3
+        version: 0.1.0-alpha.3(typescript@6.0.3)
       '@scatool/sdk':
         specifier: workspace:*
         version: link:../sdk
@@ -576,11 +576,14 @@ packages:
       typescript:
         optional: true
 
-  '@scatool/analyzer-plugin-maven@0.1.0-alpha.2':
-    resolution: {integrity: sha512-GZeJ8agOlyACbBJkUdzoyfPiRNkQoB2ycL0w86Yvs1HcQcfcdeDXXg3BkmDW1uvfL3c4fMYtWz0EaOz9unxWNA==}
-    engines: {node: '>=22'}
+  '@scatool/analyzer-plugin-maven@0.1.0-alpha.3':
+    resolution: {integrity: sha512-ZKGk/hURqfN8UKboBFLa+3Qhf/kmhSF8Bqkm/zdsc464gAak7nwfL1dYT6UT6LzxoaAju3Tk26/Uh8TZw3VkuQ==}
+    engines: {node: '>=24'}
     peerDependencies:
-      typescript: ^5
+      typescript: '>=5.4'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -1708,12 +1711,13 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@scatool/analyzer-plugin-maven@0.1.0-alpha.2(typescript@6.0.3)':
+  '@scatool/analyzer-plugin-maven@0.1.0-alpha.3(typescript@6.0.3)':
     dependencies:
-      '@scatool/analyzer-core': 0.1.0-alpha.2(typescript@6.0.3)
+      '@scatool/analyzer-core': 0.1.0-alpha.3(typescript@6.0.3)
       packageurl-js: 2.0.1
+      zod: 4.6.7
+    optionalDependencies:
       typescript: 6.0.3
-      zod: 4.4.3
 
   '@standard-schema/spec@1.1.0': {}
 
