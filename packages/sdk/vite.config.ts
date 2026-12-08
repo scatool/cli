@@ -2,9 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   pack: {
-    dts: {
-      tsgo: true,
-    },
+    dts: true,
     exports: false,
   },
   lint: {
@@ -21,7 +19,9 @@ export default defineConfig({
     tasks: {
       generate: {
         command: "openapi-ts",
-        input: [{ pattern: "openapi.yaml", base: "workspace" }, "openapi-ts.config.ts"],
+        cache: {
+          input: [{ pattern: "openapi.yaml", base: "workspace" }, "openapi-ts.config.ts"],
+        },
       },
       build: {
         command: "vp pack",

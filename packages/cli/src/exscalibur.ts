@@ -1,7 +1,15 @@
 import { type AnalyzerResult, type Extractor, mergeResults } from "@scatool/analyzer-core";
 import { gomodExtractor } from "@scatool/analyzer-plugin-go";
 import { gradleExtractor } from "@scatool/analyzer-plugin-gradle";
-import { packageJsonExtractor, pnpmLockExtractor } from "@scatool/analyzer-plugin-javascript";
+import {
+  bunlockExtractor,
+  denoLockExtractor,
+  packageJsonExtractor,
+  packageLockJsonExtractor,
+  pnpmLockExtractor,
+  yarnBerryExtractor,
+  yarnLockExtractor,
+} from "@scatool/analyzer-plugin-javascript";
 import { mavenExtractor } from "@scatool/analyzer-plugin-maven";
 import { resolve } from "node:path";
 
@@ -14,6 +22,11 @@ export interface ExtractSbomOptions {
 
 const EXTRACTORS: readonly Extractor[] = [
   pnpmLockExtractor,
+  packageLockJsonExtractor,
+  yarnLockExtractor,
+  yarnBerryExtractor,
+  bunlockExtractor,
+  denoLockExtractor,
   packageJsonExtractor,
   gomodExtractor,
   mavenExtractor,
