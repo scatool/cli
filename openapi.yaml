@@ -11,6 +11,7 @@ tags:
   - name: Projects
   - name: Revisions
   - name: Uploads
+  - name: LegalNotices
 paths:
   /v1/folders:
     post:
@@ -505,6 +506,186 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
       tags:
         - Revisions
+  "/v1/projects/{projectId}/revisions/{revisionId}/legal-notices":
+    post:
+      operationId: createLegalNoticesReport
+      summary: Request a legal notices report for a revision.
+      description: "The revision must have status `completed` before requesting a report. An incomplete revision returns 409.\nPoll while the report is `queued` or `processing`. Download it when `completed`.\nA `failed` report is terminal and has no download."
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+        - name: revisionId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+        - name: idempotency-key
+          in: header
+          required: false
+          description: "Reuse the same key and request to replay the original response within 24 hours.\nAn in-flight retry returns 409. Reusing the key for a different request returns 422."
+          schema:
+            type: string
+      responses:
+        "201":
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalNoticesReport"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      tags:
+        - LegalNotices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLegalNoticesReportRequest"
+  "/v1/projects/{projectId}/revisions/{revisionId}/legal-notices/{reportId}":
+    get:
+      operationId: getLegalNoticesReport
+      summary: Retrieve a legal notices report by id.
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+        - name: revisionId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalNoticesReport"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      tags:
+        - LegalNotices
+  "/v1/projects/{projectId}/revisions/{revisionId}/legal-notices/{reportId}/download":
+    get:
+      operationId: downloadLegalNoticesReport
+      summary: Download a completed legal notices report.
+      description: "The download uses the report's original media type. Clients can also request `application/octet-stream`.\nOnly a completed report can be downloaded. All other report states return 409."
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+        - name: revisionId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Uuid"
+      responses:
+        "200":
+          description: The request has succeeded.
+          headers:
+            content-disposition:
+              required: true
+              schema:
+                type: string
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: binary
+            text/html:
+              schema:
+                type: string
+                format: binary
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "406":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      tags:
+        - LegalNotices
   /v1/uploads:
     post:
       operationId: uploadFile
@@ -583,6 +764,19 @@ components:
           allOf:
             - $ref: "#/components/schemas/Uuid"
           description: Parent folder id. Omit to create a top-level folder.
+    CreateLegalNoticesReportRequest:
+      type: object
+      required:
+        - format
+      properties:
+        format:
+          $ref: "#/components/schemas/LegalNoticesFormat"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: "Report name, also used as the download file name. Defaults to `legal-notices`."
+      description: Request body for creating a legal notices report.
     CreateProjectRequest:
       type: object
       required:
@@ -648,6 +842,51 @@ components:
       minLength: 1
       maxLength: 128
       pattern: ^\S(.*\S)?$
+    LegalNoticesFormat:
+      type: string
+      enum:
+        - plain_text
+        - html
+        - markdown
+      description: The output format of a legal notices report.
+    LegalNoticesReport:
+      type: object
+      required:
+        - id
+        - revisionId
+        - name
+        - format
+        - state
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        revisionId:
+          $ref: "#/components/schemas/Uuid"
+        name:
+          type: string
+        format:
+          $ref: "#/components/schemas/LegalNoticesFormat"
+        state:
+          allOf:
+            - $ref: "#/components/schemas/LegalNoticesReportState"
+          description: Current generation state.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      description: "A legal notices report generated for a revision. Download it once `state` is `completed`."
+    LegalNoticesReportState:
+      type: string
+      enum:
+        - queued
+        - processing
+        - completed
+        - failed
+      description: The generation state of a legal notices report.
     ProblemDetail:
       type: object
       required:

@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vite-plus/test";
-import type { Revision, RevisionStatus } from "@scatool/sdk";
-import { waitForRevision } from "../src/commands/revisions.ts";
+import type { LegalNoticesReport, Revision, RevisionStatus } from "../src/index.ts";
+import { waitForLegalNoticesReport, waitForRevision } from "../src/index.ts";
 
 function rev(status: RevisionStatus): Revision {
   return {
@@ -91,4 +91,27 @@ test("does not sleep after a terminal status (returns immediately)", async () =>
     onStatus: () => {},
   });
   expect(sleep).not.toHaveBeenCalled();
+});
+
+test("waits for a legal notices report until it is completed", async () => {
+  const states = ["queued", "processing", "completed"] as const;
+  let i = 0;
+  const fetcher = vi.fn(async (): Promise<LegalNoticesReport> => ({
+    id: "00000000-0000-0000-0000-000000000002",
+    revisionId: "00000000-0000-0000-0000-000000000000",
+    name: "legal-notices",
+    format: "html",
+    state: states[Math.min(i++, states.length - 1)]!,
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+  }));
+  const onStatus = vi.fn();
+  const report = await waitForLegalNoticesReport(fetcher, {
+    timeoutSeconds: 60,
+    intervalSeconds: 1,
+    sleep: noopSleep,
+    onStatus,
+  });
+  expect(report.state).toBe("completed");
+  expect(onStatus.mock.calls.map((c) => c[0])).toEqual(["queued", "processing", "completed"]);
 });
