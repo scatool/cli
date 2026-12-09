@@ -5,11 +5,12 @@ import { projects } from "./commands/projects.ts";
 import { revisions } from "./commands/revisions.ts";
 import { uploads } from "./commands/uploads.ts";
 import { type OutputFormat, setGlobals } from "./context.ts";
+import pkg from "../package.json" with { type: "json" };
 
 await run([folders, projects, revisions, uploads], {
   name: "scatool",
   description: "Command-line interface for the SCA Tool.",
-  version: "0.0.0",
+  version: pkg.version,
   globals: {
     token: string("token").desc("API token. Falls back to SCATOOL_TOKEN."),
     baseUrl: string("base-url").desc("API base URL. Falls back to SCATOOL_BASE_URL."),

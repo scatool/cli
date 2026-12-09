@@ -1,6 +1,6 @@
 {
   "name": "@scatool/sdk",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "TypeScript SDK for the SCA Tool Public API",
   "license": "MIT",
   "files": [
