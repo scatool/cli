@@ -145,3 +145,31 @@ test("reports the cause of network failures instead of an empty object", async (
     "Creating the legal notices report failed (no response): fetch failed (connect ECONNREFUSED 127.0.0.1:7070)",
   );
 });
+
+test.each([
+  { name: "responseStyle: data", config: { responseStyle: "data" } },
+  { name: "throwOnError: true", config: { throwOnError: true } },
+] as const)("ignores a client configured with $name", async ({ config }) => {
+  const client = createClient(
+    createConfig({ baseUrl: "https://example.test", fetch: fakeApi(["completed"]), ...config }),
+  );
+  await expect(
+    fetchLegalNotices({ client, projectId: PROJECT, revisionId: REVISION, format: "html" }),
+  ).resolves.toBe("<h1>Notices</h1>");
+
+  const failing = createClient(
+    createConfig({
+      baseUrl: "https://example.test",
+      fetch: fakeApi([], { create: json({ title: "Revision not completed", status: 409 }, 409) }),
+      ...config,
+    }),
+  );
+  await expect(
+    fetchLegalNotices({
+      client: failing,
+      projectId: PROJECT,
+      revisionId: REVISION,
+      format: "html",
+    }),
+  ).rejects.toThrow("Creating the legal notices report failed (HTTP 409)");
+});

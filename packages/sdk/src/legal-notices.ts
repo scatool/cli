@@ -26,6 +26,12 @@ export interface FetchLegalNoticesOptions {
 }
 
 /**
+ * The helper inspects `{ data, error, response }` itself, so it must not inherit a caller's client
+ * configured with `responseStyle: "data"` or `throwOnError: true`.
+ */
+const RESULT_STYLE = { responseStyle: "fields", throwOnError: false } as const;
+
+/**
  * Requests a legal notices report for a completed revision, waits until it is generated and
  * returns its content.
  */
@@ -36,6 +42,7 @@ export async function fetchLegalNotices(options: FetchLegalNoticesOptions): Prom
     client,
     path: { projectId, revisionId },
     body: { format: options.format, name: options.name },
+    ...RESULT_STYLE,
   });
   if (created.error || !created.data) {
     throw requestError("Creating the legal notices report", created.response, created.error);
@@ -45,7 +52,11 @@ export async function fetchLegalNotices(options: FetchLegalNoticesOptions): Prom
 
   const report = await waitForLegalNoticesReport(
     async () => {
-      const { data, error, response } = await getLegalNoticesReport({ client, path });
+      const { data, error, response } = await getLegalNoticesReport({
+        client,
+        path,
+        ...RESULT_STYLE,
+      });
       if (error || !data) throw requestError("Fetching the legal notices report", response, error);
       return data;
     },
@@ -62,7 +73,12 @@ export async function fetchLegalNotices(options: FetchLegalNoticesOptions): Prom
     throw new Error(`Generating legal notices report ${reportId} failed.`);
   }
 
-  const download = await downloadLegalNoticesReport({ client, path, parseAs: "blob" });
+  const download = await downloadLegalNoticesReport({
+    client,
+    path,
+    parseAs: "blob",
+    ...RESULT_STYLE,
+  });
   if (download.error || !download.data) {
     throw requestError("Downloading the legal notices report", download.response, download.error);
   }
