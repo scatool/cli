@@ -2,6 +2,10 @@
   "name": "@scatool/sdk",
   "version": "0.1.0-alpha.1",
   "description": "TypeScript SDK for the SCA Tool Public API",
+  "homepage": "https://github.com/scatool/cli/tree/main/packages/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/scatool/cli/issues"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
