@@ -16,7 +16,7 @@ test("projects command exposes CRUD subcommands", () => {
 
 test("revisions command exposes the expected subcommands", () => {
   const names = (revisions.subcommands ?? []).map((c) => c.name);
-  expect(names).toEqual(["list", "get", "create-archive", "create-sbom", "wait"]);
+  expect(names).toEqual(["list", "get", "create-archive", "create-sbom", "wait", "notices"]);
 });
 
 test("uploads command exposes create", () => {

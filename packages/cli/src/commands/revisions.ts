@@ -4,10 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   createRevision,
+  fetchLegalNotices,
   getRevision,
+  type LegalNoticesFormat,
   listRevisions,
   type Revision,
-  type RevisionStatus,
+  waitForRevision as pollRevision,
+  type WaitForRevisionOptions,
 } from "@scatool/sdk";
 import { apiError, requireProjectId } from "../api.ts";
 import { requireClient } from "../context.ts";
@@ -22,7 +25,11 @@ const REVISION_COLUMNS = [
   ["createdAt", "CREATED"],
 ] as const;
 
-const TERMINAL_STATUSES: ReadonlySet<RevisionStatus> = new Set(["completed", "failed"]);
+const LEGAL_NOTICES_FORMATS = [
+  "plain_text",
+  "html",
+  "markdown",
+] as const satisfies readonly LegalNoticesFormat[];
 
 const list = command({
   name: "list",
@@ -58,6 +65,42 @@ const get = command({
     const projectId = requireProjectId(opts.project);
     const revision = await fetchRevision(projectId, opts.revisionId);
     emit(revision, REVISION_COLUMNS);
+  },
+});
+
+const notices = command({
+  name: "notices",
+  desc: "Generate and download the legal notices of a completed revision.",
+  options: {
+    revisionId: positional("revisionId").required().desc("Revision id."),
+    project: string("project").desc("Project id. Falls back to SCATOOL_PROJECT_ID."),
+    format: string("format")
+      .enum(...LEGAL_NOTICES_FORMATS)
+      .default("plain_text")
+      .desc("Output format."),
+    out: string("out").desc("File to write the notices to. Defaults to stdout."),
+    name: string("name").desc("Report name, also used as the download file name on the server."),
+    timeout: number("timeout").default(300).desc("Report generation timeout in seconds."),
+    interval: number("interval").default(2).desc("Polling interval in seconds."),
+  },
+  handler: async (opts) => {
+    const projectId = requireProjectId(opts.project);
+    const content = await fetchLegalNotices({
+      client: requireClient(),
+      projectId,
+      revisionId: opts.revisionId,
+      format: opts.format,
+      name: opts.name,
+      timeoutSeconds: opts.timeout,
+      intervalSeconds: opts.interval,
+      onStatus: (state) => process.stderr.write(`report: ${state}\n`),
+    });
+    if (opts.out === undefined) {
+      process.stdout.write(content);
+    } else {
+      await writeFile(opts.out, content, "utf8");
+      process.stderr.write(`wrote ${opts.out}\n`);
+    }
   },
 });
 
@@ -217,47 +260,19 @@ async function fetchRevision(projectId: string, revisionId: string): Promise<Rev
   return data;
 }
 
-export interface WaitForRevisionOptions {
-  timeoutSeconds: number;
-  intervalSeconds: number;
-  label?: string;
-  now?: () => number;
-  sleep?: (ms: number) => Promise<void>;
-  onStatus?: (status: RevisionStatus) => void;
-}
-
-export async function waitForRevision(
+/** Polls a revision until it is `completed` or `failed`, reporting status changes on stderr. */
+function waitForRevision(
   fetcher: () => Promise<Revision>,
   options: WaitForRevisionOptions,
 ): Promise<Revision> {
-  const now = options.now ?? Date.now;
-  const sleep = options.sleep ?? defaultSleep;
-  const onStatus = options.onStatus ?? ((status) => process.stderr.write(`status: ${status}\n`));
-  const deadline = now() + options.timeoutSeconds * 1000;
-  let lastStatus: RevisionStatus | undefined;
-  while (true) {
-    const revision = await fetcher();
-    if (revision.status !== lastStatus) {
-      onStatus(revision.status);
-      lastStatus = revision.status;
-    }
-    if (TERMINAL_STATUSES.has(revision.status)) return revision;
-    if (now() >= deadline) {
-      const tail = options.label ? ` for ${options.label}` : "";
-      throw new Error(
-        `Timed out after ${options.timeoutSeconds}s waiting${tail} (last status: ${revision.status}).`,
-      );
-    }
-    await sleep(options.intervalSeconds * 1000);
-  }
-}
-
-function defaultSleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return pollRevision(fetcher, {
+    onStatus: (status) => process.stderr.write(`status: ${status}\n`),
+    ...options,
+  });
 }
 
 export const revisions = command({
   name: "revisions",
   desc: "Manage project revisions.",
-  subcommands: [list, get, createArchive, createSbom, wait],
+  subcommands: [list, get, createArchive, createSbom, wait, notices],
 });

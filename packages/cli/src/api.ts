@@ -11,8 +11,17 @@ export function apiError(response: Response | undefined, error: unknown): Error 
   const body =
     error === undefined || error === null
       ? "(no body)"
-      : typeof error === "string"
-        ? error
-        : JSON.stringify(error);
+      : error instanceof Error
+        ? describeError(error)
+        : typeof error === "string"
+          ? error
+          : JSON.stringify(error);
   return new Error(`${status}: ${body}`);
+}
+
+/** Network failures surface as `Error`s (e.g. `fetch failed` caused by ECONNREFUSED), which serialize to `{}`. */
+function describeError(error: Error): string {
+  const cause = error.cause as (Error & { code?: string }) | undefined;
+  const detail = cause instanceof Error ? cause.message || cause.code : undefined;
+  return detail ? `${error.message} (${detail})` : error.message;
 }
