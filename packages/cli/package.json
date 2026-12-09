@@ -2,7 +2,16 @@
   "name": "@scatool/cli",
   "version": "0.1.0-alpha.1",
   "description": "Command-line interface for SCA Tool",
+  "homepage": "https://github.com/scatool/cli/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/scatool/cli/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scatool/cli.git",
+    "directory": "packages/cli"
+  },
   "bin": {
     "scatool": "dist/cli.mjs"
   },
